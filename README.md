@@ -70,7 +70,7 @@ The project uses the Synthea April 2020 synthetic healthcare dataset.
 
 ## Implementation Roadmap
 
-## Implementation Roadmap
+### Phase 1 — Project Foundation
 
 - [x] Project initialization
 - [x] Public healthcare dataset acquisition
@@ -80,17 +80,61 @@ The project uses the Synthea April 2020 synthetic healthcare dataset.
 - [x] Automated Python data profiling
 - [x] Source data profiling documentation
 - [x] Automated unit testing
-- [ ] Snowflake environment configuration
-- [ ] Historical data ingestion
+
+### Phase 2 — Snowflake Foundation
+
+- [x] Snowflake environment configuration
+- [x] Snowflake warehouse and database creation
+- [x] Six project-specific schemas
+- [x] CSV file format configuration
+- [x] Snowflake internal stage creation
+- [x] Initial patient data ingestion
+- [ ] Verify patient source-to-target reconciliation
+- [ ] Verify primary key integrity
+- [ ] Verify file-level duplicate-load prevention
+- [ ] Verify ingestion history
+- [x] Warehouse management
+- [ ] Resource monitoring and cost controls
+
+### Phase 3 — Automated Historical Ingestion
+
+- [ ] Secure Python-to-Snowflake connectivity
+- [ ] Metadata-driven ingestion framework
+- [ ] Automated ingestion of all healthcare datasets
+- [ ] Automated source-to-target reconciliation
+- [ ] Persistent ingestion audit logging
+- [ ] Dedicated healthcare claims ingestion
+- [ ] Data lineage implementation
+
+### Phase 4 — Cloud and Incremental Processing
+
 - [ ] AWS S3 integration
+- [ ] Snowflake external stages
 - [ ] Automated Snowpipe ingestion
 - [ ] FHIR JSON processing
 - [ ] Incremental data processing
+- [ ] Snowflake Streams and Tasks
+- [ ] Snowflake Dynamic Tables
+
+### Phase 5 — Transformation and Analytics
+
 - [ ] dbt dimensional modeling
+- [ ] Snowpark transformations
+- [ ] Healthcare fact and dimension tables
+- [ ] Healthcare claims analytics
 - [ ] Data quality and governance
-- [ ] Performance optimization
 - [ ] Healthcare analytics dashboard
+- [ ] Streamlit application
+
+### Phase 6 — Production Readiness
+
+- [ ] Role-based access control
 - [ ] CI/CD implementation
+- [ ] Automated integration testing
+- [ ] Pipeline observability
+- [ ] Failure recovery and retry mechanisms
+- [ ] Performance optimization
+- [ ] Final architecture documentation
 
 ## Data Sources
 
@@ -183,6 +227,51 @@ Run the tests locally:
 
 - Sai Teja Ponthagani — Repository Owner
 - Divya — Collaborator
+
+## Snowflake Implementation
+
+HealthLens uses Snowflake as its central cloud data warehouse.
+
+### Infrastructure
+
+- Dedicated X-Small virtual warehouse with automatic suspension and resumption.
+- Independent healthcare database.
+- Six project-specific schemas for ingestion, transformation, analytics, reporting, auditing and error handling.
+- Reusable CSV file format.
+- Named internal stage for historical data ingestion.
+
+### Snowflake Resources
+
+| Resource | Name |
+|---|---|
+| Virtual Warehouse | HEALTHLENS_WH |
+| Database | HEALTHLENS_DB |
+| Raw Schema | RAW |
+| Transformation Schema | STAGING |
+| Analytics Schema | ANALYTICS |
+| Reporting Schema | MARTS |
+| Audit Schema | AUDIT |
+| Error Handling Schema | QUARANTINE |
+| Internal Stage | SYNTHEA_STAGE |
+| CSV File Format | SYNTHEA_CSV_FORMAT |
+
+### Historical Ingestion
+
+The initial patient ingestion pipeline uses Snowflake internal stages and the COPY INTO command.
+
+The source data contains 1,171 synthetic patient records.
+
+The pipeline includes:
+
+- Source file verification.
+- Strict CSV parsing.
+- Raw table ingestion.
+- Source-to-target record count reconciliation.
+- Primary key integrity validation.
+- File-level duplicate-load prevention.
+- Ingestion history monitoring.
+
+The next implementation phase will introduce metadata-driven ingestion for all 16 source healthcare datasets.
 
 ## Project Status
 
