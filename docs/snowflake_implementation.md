@@ -77,6 +77,59 @@ Only personal cloud accounts and synthetic healthcare datasets are used. Credent
 - Dedicated least-privilege project roles remain planned.
 - Resource monitoring configuration remains planned.
 
-## Next Implementation Phase
+## Metadata-Driven Historical Ingestion
 
-Introduce a metadata-driven ingestion framework using Python, Snowflake SQL, automated source-to-target reconciliation and persistent audit logging.
+### Implementation Components
+
+| Component | Responsibility |
+|---|---|
+| config/synthea_tables.json | Centralized dataset configuration |
+| scripts/snowflake_connection.py | Secure Snowflake authentication |
+| scripts/generate_raw_tables.py | Metadata-driven raw table DDL generation |
+| scripts/verify_raw_tables.py | Raw schema verification |
+| scripts/source_validator.py | Source CSV structural validation |
+| scripts/stage_manager.py | Automated PUT and LIST operations |
+| scripts/copy_loader.py | Lineage-aware historical COPY operations |
+| scripts/audit_logger.py | Persistent ingestion audit tracking |
+| scripts/ingest_synthea.py | Historical ingestion orchestration |
+
+### Ingestion Workflow
+
+1. Load centralized dataset configuration.
+2. Validate source CSV files.
+3. Identify datasets requiring ingestion.
+4. Upload required source files to the Snowflake internal stage.
+5. Execute lineage-aware COPY INTO operations.
+6. Reconcile source and target record counts.
+7. Persist audit and data quality results.
+8. Commit successful ingestion transactions.
+
+### Ingestion Lineage
+
+New automated loads populate the following columns:
+
+- INGEST_SOURCE_FILE
+- INGEST_FILE_ROW_NUMBER
+- INGEST_TIMESTAMP
+- INGEST_RUN_ID
+
+The original PATIENTS bootstrap records are preserved without retroactively generated lineage values.
+
+### Audit Tables
+
+- HEALTHLENS_DB.AUDIT.INGESTION_RUNS
+- HEALTHLENS_DB.AUDIT.INGESTION_DETAILS
+- HEALTHLENS_DB.AUDIT.DATA_QUALITY_RESULTS
+
+### Integration Results
+
+The historical ingestion pipeline successfully reconciled 471,836 records across 16 configured datasets.
+
+A subsequent execution skipped all 15 populated datasets, identified SUPPLIES as an expected empty dataset and loaded zero additional records.
+
+### Current Limitations
+
+- Historical ingestion assumes a single active ingestion writer.
+- The original patient baseline is verified by record count.
+- Failed ingestion transactions roll back associated audit records.
+- Incremental ingestion and cloud-based event-driven processing will be implemented in the next project phase.

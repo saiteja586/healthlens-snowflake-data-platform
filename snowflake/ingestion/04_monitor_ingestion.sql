@@ -27,7 +27,7 @@ FROM TABLE(
         TABLE_NAME => 'RAW.PATIENTS',
         START_TIME => DATEADD(
             'DAY',
-            -1,
+            -7,
             CURRENT_TIMESTAMP()
         )
     )

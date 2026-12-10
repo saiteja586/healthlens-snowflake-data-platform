@@ -1,2 +1,4 @@
 pandas==3.1.2
 pytest==9.2.0
+snowflake-connector-python==4.8.1
+cryptography==51.0.1

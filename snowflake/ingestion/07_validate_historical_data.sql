@@ -1,0 +1,268 @@
+-- =====================================================
+-- Project: HealthLens
+-- Component: Historical Data Quality Validation
+-- Description:
+--   Validate primary keys and foreign key relationships
+--   after historical ingestion.
+-- =====================================================
+
+
+-- 1. Configure session context
+
+USE ROLE SYSADMIN;
+USE WAREHOUSE HEALTHLENS_WH;
+USE DATABASE HEALTHLENS_DB;
+USE SCHEMA RAW;
+
+
+-- =====================================================
+-- 2. Primary key validation
+-- =====================================================
+
+WITH PK_CHECKS AS
+(
+    SELECT
+        'PATIENTS' AS TABLE_NAME,
+        COUNT(*) AS TOTAL_RECORDS,
+        COUNT(DISTINCT NULLIF(TRIM(ID), '')) AS UNIQUE_KEYS,
+        COUNT(NULLIF(TRIM(ID), '')) AS NON_NULL_KEYS
+    FROM HEALTHLENS_DB.RAW.PATIENTS
+
+    UNION ALL
+
+    SELECT
+        'ORGANIZATIONS',
+        COUNT(*),
+        COUNT(DISTINCT NULLIF(TRIM(ID), '')),
+        COUNT(NULLIF(TRIM(ID), ''))
+    FROM HEALTHLENS_DB.RAW.ORGANIZATIONS
+
+    UNION ALL
+
+    SELECT
+        'PAYERS',
+        COUNT(*),
+        COUNT(DISTINCT NULLIF(TRIM(ID), '')),
+        COUNT(NULLIF(TRIM(ID), ''))
+    FROM HEALTHLENS_DB.RAW.PAYERS
+
+    UNION ALL
+
+    SELECT
+        'PROVIDERS',
+        COUNT(*),
+        COUNT(DISTINCT NULLIF(TRIM(ID), '')),
+        COUNT(NULLIF(TRIM(ID), ''))
+    FROM HEALTHLENS_DB.RAW.PROVIDERS
+
+    UNION ALL
+
+    SELECT
+        'ENCOUNTERS',
+        COUNT(*),
+        COUNT(DISTINCT NULLIF(TRIM(ID), '')),
+        COUNT(NULLIF(TRIM(ID), ''))
+    FROM HEALTHLENS_DB.RAW.ENCOUNTERS
+)
+
+SELECT
+    TABLE_NAME,
+    TOTAL_RECORDS,
+    UNIQUE_KEYS,
+
+    TOTAL_RECORDS - NON_NULL_KEYS
+        AS MISSING_KEYS,
+
+    NON_NULL_KEYS - UNIQUE_KEYS
+        AS DUPLICATE_KEYS,
+
+    CASE
+        WHEN TOTAL_RECORDS = UNIQUE_KEYS
+        THEN 'PASS'
+        ELSE 'FAIL'
+    END AS VALIDATION_STATUS
+
+FROM PK_CHECKS
+ORDER BY TABLE_NAME;
+
+
+-- =====================================================
+-- 3. Foreign key validation
+-- =====================================================
+
+WITH FK_CHECKS AS
+(
+    SELECT
+        'PROVIDERS.ORGANIZATION' AS RELATIONSHIP,
+        COUNT(*) AS INVALID_RECORDS
+    FROM PROVIDERS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM ORGANIZATIONS P
+        WHERE P.ID = C.ORGANIZATION
+    )
+
+    UNION ALL
+
+    SELECT 'ENCOUNTERS.PATIENT', COUNT(*)
+    FROM ENCOUNTERS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PATIENTS P
+        WHERE P.ID = C.PATIENT
+    )
+
+    UNION ALL
+
+    SELECT 'ENCOUNTERS.ORGANIZATION', COUNT(*)
+    FROM ENCOUNTERS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM ORGANIZATIONS P
+        WHERE P.ID = C.ORGANIZATION
+    )
+
+    UNION ALL
+
+    SELECT 'ENCOUNTERS.PROVIDER', COUNT(*)
+    FROM ENCOUNTERS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PROVIDERS P
+        WHERE P.ID = C.PROVIDER
+    )
+
+    UNION ALL
+
+    SELECT 'ENCOUNTERS.PAYER', COUNT(*)
+    FROM ENCOUNTERS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PAYERS P
+        WHERE P.ID = C.PAYER
+    )
+
+    UNION ALL
+
+    SELECT 'CONDITIONS.PATIENT', COUNT(*)
+    FROM CONDITIONS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PATIENTS P
+        WHERE P.ID = C.PATIENT
+    )
+
+    UNION ALL
+
+    SELECT 'CONDITIONS.ENCOUNTER', COUNT(*)
+    FROM CONDITIONS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM ENCOUNTERS P
+        WHERE P.ID = C.ENCOUNTER
+    )
+
+    UNION ALL
+
+    SELECT 'PROCEDURES.PATIENT', COUNT(*)
+    FROM PROCEDURES C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PATIENTS P
+        WHERE P.ID = C.PATIENT
+    )
+
+    UNION ALL
+
+    SELECT 'PROCEDURES.ENCOUNTER', COUNT(*)
+    FROM PROCEDURES C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM ENCOUNTERS P
+        WHERE P.ID = C.ENCOUNTER
+    )
+
+    UNION ALL
+
+    SELECT 'MEDICATIONS.PATIENT', COUNT(*)
+    FROM MEDICATIONS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PATIENTS P
+        WHERE P.ID = C.PATIENT
+    )
+
+    UNION ALL
+
+    SELECT 'MEDICATIONS.PAYER', COUNT(*)
+    FROM MEDICATIONS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PAYERS P
+        WHERE P.ID = C.PAYER
+    )
+
+    UNION ALL
+
+    SELECT 'MEDICATIONS.ENCOUNTER', COUNT(*)
+    FROM MEDICATIONS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM ENCOUNTERS P
+        WHERE P.ID = C.ENCOUNTER
+    )
+
+    UNION ALL
+
+    SELECT 'OBSERVATIONS.PATIENT', COUNT(*)
+    FROM OBSERVATIONS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM PATIENTS P
+        WHERE P.ID = C.PATIENT
+    )
+
+    UNION ALL
+
+    SELECT 'OBSERVATIONS.ENCOUNTER', COUNT(*)
+    FROM OBSERVATIONS C
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM ENCOUNTERS P
+        WHERE P.ID = C.ENCOUNTER
+    )
+    AND NOT
+    (
+        NULLIF(TRIM(C.ENCOUNTER), '') IS NULL
+        AND COALESCE(C.DESCRIPTION, '')
+            IN ('QOLS', 'DALY', 'QALY')
+    )
+)
+
+SELECT
+    RELATIONSHIP,
+    INVALID_RECORDS,
+
+    CASE
+        WHEN INVALID_RECORDS = 0 THEN 'PASS'
+        ELSE 'FAIL'
+    END AS VALIDATION_STATUS
+
+FROM FK_CHECKS
+ORDER BY RELATIONSHIP;
+
+
+-- =====================================================
+-- 4. Verify expected observation exceptions
+-- =====================================================
+
+SELECT
+    DESCRIPTION,
+    COUNT(*) AS MISSING_ENCOUNTER_COUNT
+
+FROM HEALTHLENS_DB.RAW.OBSERVATIONS
+
+WHERE NULLIF(TRIM(ENCOUNTER), '') IS NULL
+
+GROUP BY DESCRIPTION
+ORDER BY DESCRIPTION;

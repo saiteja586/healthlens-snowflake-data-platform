@@ -11,6 +11,8 @@ __pycache__/
 .coverage
 
 # Credentials and secrets
+credentials/
+secrets/
 .env
 .env.*
 !.env.example
