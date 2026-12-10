@@ -1,0 +1,457 @@
+{
+    "project": "HealthLens",
+    "dataset_version": "Synthea April 2020 CSV",
+    "source_directory": "data/raw/synthea/csv",
+    "source_profile": "data/generated/source_profile.json",
+    "snowflake": {
+        "database": "HEALTHLENS_DB",
+        "schema": "RAW",
+        "warehouse": "HEALTHLENS_WH",
+        "stage": "SYNTHEA_STAGE",
+        "file_format": "SYNTHEA_CSV_FORMAT"
+    },
+    "tables": [
+        {
+            "load_order": 1,
+            "file_name": "patients.csv",
+            "table_name": "PATIENTS",
+            "columns": [
+                "ID",
+                "BIRTHDATE",
+                "DEATHDATE",
+                "SSN",
+                "DRIVERS",
+                "PASSPORT",
+                "PREFIX",
+                "FIRST",
+                "LAST",
+                "SUFFIX",
+                "MAIDEN",
+                "MARITAL",
+                "RACE",
+                "ETHNICITY",
+                "GENDER",
+                "BIRTHPLACE",
+                "ADDRESS",
+                "CITY",
+                "STATE",
+                "COUNTY",
+                "ZIP",
+                "LAT",
+                "LON",
+                "HEALTHCARE_EXPENSES",
+                "HEALTHCARE_COVERAGE"
+            ],
+            "primary_key": ["ID"],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": true
+        },
+        {
+            "load_order": 2,
+            "file_name": "organizations.csv",
+            "table_name": "ORGANIZATIONS",
+            "columns": [
+                "ID",
+                "NAME",
+                "ADDRESS",
+                "CITY",
+                "STATE",
+                "ZIP",
+                "LAT",
+                "LON",
+                "PHONE",
+                "REVENUE",
+                "UTILIZATION"
+            ],
+            "primary_key": ["ID"],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 3,
+            "file_name": "payers.csv",
+            "table_name": "PAYERS",
+            "columns": [
+                "ID",
+                "NAME",
+                "ADDRESS",
+                "CITY",
+                "STATE_HEADQUARTERED",
+                "ZIP",
+                "PHONE",
+                "AMOUNT_COVERED",
+                "AMOUNT_UNCOVERED",
+                "REVENUE",
+                "COVERED_ENCOUNTERS",
+                "UNCOVERED_ENCOUNTERS",
+                "COVERED_MEDICATIONS",
+                "UNCOVERED_MEDICATIONS",
+                "COVERED_PROCEDURES",
+                "UNCOVERED_PROCEDURES",
+                "COVERED_IMMUNIZATIONS",
+                "UNCOVERED_IMMUNIZATIONS",
+                "UNIQUE_CUSTOMERS",
+                "QOLS_AVG",
+                "MEMBER_MONTHS"
+            ],
+            "primary_key": ["ID"],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 4,
+            "file_name": "providers.csv",
+            "table_name": "PROVIDERS",
+            "columns": [
+                "ID",
+                "ORGANIZATION",
+                "NAME",
+                "GENDER",
+                "SPECIALITY",
+                "ADDRESS",
+                "CITY",
+                "STATE",
+                "ZIP",
+                "LAT",
+                "LON",
+                "UTILIZATION"
+            ],
+            "primary_key": ["ID"],
+            "foreign_keys": [
+                {
+                    "column": "ORGANIZATION",
+                    "references_table": "ORGANIZATIONS",
+                    "references_column": "ID",
+                    "allow_null": false
+                }
+            ],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 5,
+            "file_name": "encounters.csv",
+            "table_name": "ENCOUNTERS",
+            "columns": [
+                "ID",
+                "START",
+                "STOP",
+                "PATIENT",
+                "ORGANIZATION",
+                "PROVIDER",
+                "PAYER",
+                "ENCOUNTERCLASS",
+                "CODE",
+                "DESCRIPTION",
+                "BASE_ENCOUNTER_COST",
+                "TOTAL_CLAIM_COST",
+                "PAYER_COVERAGE",
+                "REASONCODE",
+                "REASONDESCRIPTION"
+            ],
+            "primary_key": ["ID"],
+            "foreign_keys": [
+                {
+                    "column": "PATIENT",
+                    "references_table": "PATIENTS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "ORGANIZATION",
+                    "references_table": "ORGANIZATIONS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "PROVIDER",
+                    "references_table": "PROVIDERS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "PAYER",
+                    "references_table": "PAYERS",
+                    "references_column": "ID",
+                    "allow_null": false
+                }
+            ],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 6,
+            "file_name": "conditions.csv",
+            "table_name": "CONDITIONS",
+            "columns": [
+                "START",
+                "STOP",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION"
+            ],
+            "primary_key": [],
+            "foreign_keys": [
+                {
+                    "column": "PATIENT",
+                    "references_table": "PATIENTS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "ENCOUNTER",
+                    "references_table": "ENCOUNTERS",
+                    "references_column": "ID",
+                    "allow_null": false
+                }
+            ],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 7,
+            "file_name": "procedures.csv",
+            "table_name": "PROCEDURES",
+            "columns": [
+                "DATE",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION",
+                "BASE_COST",
+                "REASONCODE",
+                "REASONDESCRIPTION"
+            ],
+            "primary_key": [],
+            "foreign_keys": [
+                {
+                    "column": "PATIENT",
+                    "references_table": "PATIENTS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "ENCOUNTER",
+                    "references_table": "ENCOUNTERS",
+                    "references_column": "ID",
+                    "allow_null": false
+                }
+            ],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 8,
+            "file_name": "medications.csv",
+            "table_name": "MEDICATIONS",
+            "columns": [
+                "START",
+                "STOP",
+                "PATIENT",
+                "PAYER",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION",
+                "BASE_COST",
+                "PAYER_COVERAGE",
+                "DISPENSES",
+                "TOTALCOST",
+                "REASONCODE",
+                "REASONDESCRIPTION"
+            ],
+            "primary_key": [],
+            "foreign_keys": [
+                {
+                    "column": "PATIENT",
+                    "references_table": "PATIENTS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "ENCOUNTER",
+                    "references_table": "ENCOUNTERS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "PAYER",
+                    "references_table": "PAYERS",
+                    "references_column": "ID",
+                    "allow_null": false
+                }
+            ],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 9,
+            "file_name": "observations.csv",
+            "table_name": "OBSERVATIONS",
+            "columns": [
+                "DATE",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION",
+                "VALUE",
+                "UNITS",
+                "TYPE"
+            ],
+            "primary_key": [],
+            "foreign_keys": [
+                {
+                    "column": "PATIENT",
+                    "references_table": "PATIENTS",
+                    "references_column": "ID",
+                    "allow_null": false
+                },
+                {
+                    "column": "ENCOUNTER",
+                    "references_table": "ENCOUNTERS",
+                    "references_column": "ID",
+                    "allow_null": false,
+                    "conditional_null_exception": {
+                        "column": "DESCRIPTION",
+                        "allowed_values": [
+                            "QOLS",
+                            "DALY",
+                            "QALY"
+                        ]
+                    }
+                }
+            ],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 10,
+            "file_name": "allergies.csv",
+            "table_name": "ALLERGIES",
+            "columns": [
+                "START",
+                "STOP",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION"
+            ],
+            "primary_key": [],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 11,
+            "file_name": "careplans.csv",
+            "table_name": "CAREPLANS",
+            "columns": [
+                "ID",
+                "START",
+                "STOP",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION",
+                "REASONCODE",
+                "REASONDESCRIPTION"
+            ],
+            "primary_key": [],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 12,
+            "file_name": "devices.csv",
+            "table_name": "DEVICES",
+            "columns": [
+                "START",
+                "STOP",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION",
+                "UDI"
+            ],
+            "primary_key": [],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 13,
+            "file_name": "imaging_studies.csv",
+            "table_name": "IMAGING_STUDIES",
+            "columns": [
+                "ID",
+                "DATE",
+                "PATIENT",
+                "ENCOUNTER",
+                "BODYSITE_CODE",
+                "BODYSITE_DESCRIPTION",
+                "MODALITY_CODE",
+                "MODALITY_DESCRIPTION",
+                "SOP_CODE",
+                "SOP_DESCRIPTION"
+            ],
+            "primary_key": [],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 14,
+            "file_name": "immunizations.csv",
+            "table_name": "IMMUNIZATIONS",
+            "columns": [
+                "DATE",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION",
+                "BASE_COST"
+            ],
+            "primary_key": [],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 15,
+            "file_name": "payer_transitions.csv",
+            "table_name": "PAYER_TRANSITIONS",
+            "columns": [
+                "PATIENT",
+                "START_YEAR",
+                "END_YEAR",
+                "PAYER",
+                "OWNERSHIP"
+            ],
+            "primary_key": [],
+            "foreign_keys": [],
+            "allow_empty": false,
+            "existing_baseline": false
+        },
+        {
+            "load_order": 16,
+            "file_name": "supplies.csv",
+            "table_name": "SUPPLIES",
+            "columns": [
+                "DATE",
+                "PATIENT",
+                "ENCOUNTER",
+                "CODE",
+                "DESCRIPTION",
+                "QUANTITY"
+            ],
+            "primary_key": [],
+            "foreign_keys": [],
+            "allow_empty": true,
+            "existing_baseline": false
+        }
+    ]
+}

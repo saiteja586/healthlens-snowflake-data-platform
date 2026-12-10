@@ -1,0 +1,174 @@
+-- =====================================================
+-- Project: HealthLens
+-- Component: Raw Table Permissions
+-- Environment: Personal Development
+-- Description:
+--   Grant restricted SELECT and INSERT permissions
+--   to the dedicated historical ingestion role.
+-- =====================================================
+
+
+-- 1. Configure security administration role
+
+USE ROLE SECURITYADMIN;
+
+
+-- =====================================================
+-- 2. Grant raw table permissions
+-- =====================================================
+
+-- 2.1. PATIENTS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.PATIENTS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.2. ORGANIZATIONS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.ORGANIZATIONS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.3. PAYERS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.PAYERS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.4. PROVIDERS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.PROVIDERS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.5. ENCOUNTERS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.ENCOUNTERS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.6. CONDITIONS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.CONDITIONS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.7. PROCEDURES
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.PROCEDURES
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.8. MEDICATIONS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.MEDICATIONS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.9. OBSERVATIONS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.OBSERVATIONS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.10. ALLERGIES
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.ALLERGIES
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.11. CAREPLANS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.CAREPLANS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.12. DEVICES
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.DEVICES
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.13. IMAGING_STUDIES
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.IMAGING_STUDIES
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.14. IMMUNIZATIONS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.IMMUNIZATIONS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.15. PAYER_TRANSITIONS
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.PAYER_TRANSITIONS
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- 2.16. SUPPLIES
+
+GRANT SELECT, INSERT
+ON TABLE HEALTHLENS_DB.RAW.SUPPLIES
+TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- =====================================================
+-- 3. Verify assigned privileges
+-- =====================================================
+
+SHOW GRANTS TO ROLE HEALTHLENS_INGEST_ROLE;
+
+
+-- =====================================================
+-- 4. Verify raw table privilege coverage
+-- =====================================================
+
+SELECT
+    "name" AS TABLE_NAME,
+
+    COUNT_IF("privilege" = 'SELECT')
+        AS SELECT_GRANTED,
+
+    COUNT_IF("privilege" = 'INSERT')
+        AS INSERT_GRANTED,
+
+    CASE
+        WHEN COUNT_IF("privilege" = 'SELECT') = 1
+         AND COUNT_IF("privilege" = 'INSERT') = 1
+        THEN 'PASS'
+        ELSE 'FAIL'
+    END AS VALIDATION_STATUS
+
+FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+
+WHERE "granted_on" = 'TABLE'
+  AND STARTSWITH("name", 'HEALTHLENS_DB.RAW.')
+  AND "privilege" IN ('SELECT', 'INSERT')
+
+GROUP BY "name"
+
+ORDER BY TABLE_NAME;
+
+
+-- =====================================================
+-- 5. Return to project administration role
+-- =====================================================
+
+USE ROLE SYSADMIN;

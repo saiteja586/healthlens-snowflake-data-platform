@@ -280,3 +280,49 @@ Under active development.
 ## Disclaimer
 
 HealthLens is an independent educational and portfolio project. It uses publicly available and synthetic healthcare datasets. No proprietary employer data, confidential source code, or private patient records are used. The platform is not intended for clinical decision-making.
+
+## Automated Historical Ingestion
+
+HealthLens implements a metadata-driven historical ingestion pipeline for the Synthea April 2020 healthcare dataset.
+
+### Implemented Capabilities
+
+- Centralized configuration for 16 healthcare datasets.
+- Secure Snowflake connectivity using RSA key-pair authentication.
+- Role-based access control and warehouse resource monitoring.
+- Automated source CSV validation and SHA-256 checksums.
+- Automated file uploads using Snowflake PUT.
+- Metadata-driven COPY INTO operations.
+- Record-level ingestion lineage.
+- Persistent pipeline and dataset audit logging.
+- Source-to-target count reconciliation.
+- Transaction commit and rollback support.
+- Duplicate-load prevention for sequential historical ingestion reruns.
+- Primary and foreign key integrity validation.
+
+### Historical Ingestion Results
+
+| Metric | Result |
+|---|---:|
+| Configured datasets | 16 |
+| Non-empty datasets | 15 |
+| Expected empty datasets | 1 |
+| Total source records | 471,836 |
+| Total Snowflake records | 471,836 |
+| Source-to-target difference | 0 |
+| Failed datasets | 0 |
+| Additional records loaded during rerun | 0 |
+
+### Execute Historical Ingestion
+
+```bash
+python -m scripts.ingest_synthea --commit
+```
+
+The pipeline validates source files, uploads required datasets, executes Snowflake COPY operations, reconciles record counts and persists ingestion audit information.
+
+Previously loaded datasets are skipped when the configured ingestion safeguards are satisfied.
+
+### Next Phase
+
+Integrate AWS S3 with Snowflake external stages and Snowpipe to support automated cloud-based and incremental ingestion.
