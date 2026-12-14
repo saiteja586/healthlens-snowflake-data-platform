@@ -323,6 +323,37 @@ The pipeline validates source files, uploads required datasets, executes Snowfla
 
 Previously loaded datasets are skipped when the configured ingestion safeguards are satisfied.
 
+## AWS S3 and Incremental Data Ingestion
+
+HealthLens supports automated cloud-based ingestion of structured CSV and semi-structured FHIR JSON healthcare data.
+
+### Implemented Capabilities
+
+- Amazon S3 cloud storage integration.
+- Secure IAM role-based authentication.
+- Snowflake storage integrations and external stages.
+- Event-driven Snowpipe ingestion using S3 notifications and SQS.
+- Append-only Streams for change tracking.
+- Triggered Tasks for automated incremental processing.
+- MERGE-based patient inserts and updates.
+- Dynamic Tables for declarative transformations and analytics.
+- FHIR JSON ingestion using the VARIANT data type.
+- Nested healthcare resource extraction using LATERAL FLATTEN.
+
+### Incremental Ingestion Results
+
+| Metric | Result |
+|---|---:|
+| Historical patient records preserved | 1,171 |
+| Incremental CSV batches | 2 |
+| Raw incremental records | 5 |
+| Unique incremental patients | 4 |
+| Unified patient population | 1,175 |
+| FHIR bundles ingested | 1 |
+| FHIR patient resources extracted | 2 |
+
+The incremental pipeline preserves raw incoming records while maintaining the latest processed patient state in the staging layer.
+
 ### Next Phase
 
-Integrate AWS S3 with Snowflake external stages and Snowpipe to support automated cloud-based and incremental ingestion.
+Implement dbt transformations, Snowpark processing, dimensional data models and healthcare analytics.
