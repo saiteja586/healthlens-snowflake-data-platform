@@ -133,3 +133,41 @@ A subsequent execution skipped all 15 populated datasets, identified SUPPLIES as
 - The original patient baseline is verified by record count.
 - Failed ingestion transactions roll back associated audit records.
 - Incremental ingestion and cloud-based event-driven processing will be implemented in the next project phase.
+
+## AWS S3 and Snowpipe Integration
+
+### Cloud Architecture
+
+Amazon S3 → S3 Event Notifications → Snowflake-managed SQS → Snowpipe → RAW Tables → Streams → Triggered Tasks → STAGING Tables → Dynamic Tables
+
+### Cloud Implementation Scripts
+
+| SQL Script | Responsibility |
+|---|---|
+| 01_create_storage_integration.sql | IAM role-based AWS integration |
+| 02_create_external_stage.sql | External S3 stage configuration |
+| 03_create_patient_snowpipe.sql | Automated CSV ingestion |
+| 04_create_patient_stream_task.sql | Incremental patient transformation and MERGE |
+| 05_create_dynamic_tables.sql | Unified patient data and healthcare cost summaries |
+| 06_create_fhir_ingestion.sql | Automated FHIR JSON ingestion and extraction |
+
+### Security
+
+The AWS S3 bucket blocks public access. Snowflake accesses the incremental data prefix through a restricted IAM role and storage integration without embedding AWS access keys.
+
+### Incremental Processing
+
+Raw incremental tables preserve incoming records and ingestion lineage. Append-only Streams capture new records, while triggered Tasks transform incoming values and merge patient records into typed staging tables.
+
+Dynamic Tables combine historical and incremental patient records and maintain aggregated healthcare expenditure summaries.
+
+### Semi-Structured Data
+
+FHIR collection bundles are stored in VARIANT columns. LATERAL FLATTEN and JSON path expressions extract individual Patient resources into relational views.
+
+### Current Limitations
+
+- Incremental testing uses small synthetic datasets.
+- Patient updates use ingestion-time ordering rather than source-event-time ordering.
+- FHIR extraction does not constitute complete FHIR standards validation.
+- Snowpipe and Dynamic Table refreshes may incur compute charges.
