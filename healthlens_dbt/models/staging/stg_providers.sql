@@ -1,0 +1,22 @@
+-- Project: HealthLens
+-- Model: stg_providers
+
+{{ config(materialized='view') }}
+
+SELECT
+    TRIM(ID) AS PROVIDER_ID,
+    TRIM(ORGANIZATION) AS ORGANIZATION_ID,
+    TRIM(NAME) AS PROVIDER_NAME,
+    UPPER(TRIM(GENDER)) AS GENDER,
+    UPPER(TRIM(SPECIALITY)) AS SPECIALITY,
+    ADDRESS,
+    CITY,
+    STATE,
+    ZIP,
+    TRY_TO_DOUBLE(LAT) AS LATITUDE,
+    TRY_TO_DOUBLE(LON) AS LONGITUDE,
+    TRY_TO_NUMBER(UTILIZATION) AS UTILIZATION,
+    INGEST_TIMESTAMP,
+    INGEST_SOURCE_FILE
+
+FROM {{ source('healthlens_raw', 'providers') }}

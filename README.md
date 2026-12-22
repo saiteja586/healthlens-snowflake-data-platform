@@ -354,6 +354,38 @@ HealthLens supports automated cloud-based ingestion of structured CSV and semi-s
 
 The incremental pipeline preserves raw incoming records while maintaining the latest processed patient state in the staging layer.
 
-### Next Phase
+## dbt Transformation and Analytics Layer
 
-Implement dbt transformations, Snowpark processing, dimensional data models and healthcare analytics.
+HealthLens implements a modular ELT transformation layer
+using dbt and Snowflake.
+
+### Staging Layer
+
+- 9 standardized healthcare staging views
+- Historical and incremental patient integration
+- Data type conversion and standardized attributes
+- Source relationships and data quality validation
+
+### Dimensional Modeling
+
+- DIM_PATIENTS
+- DIM_PROVIDERS
+- DIM_ORGANIZATIONS
+- DIM_PAYERS
+- DIM_DATE
+- FCT_ENCOUNTERS
+
+### Analytics Marts
+
+- MART_PATIENT_SUMMARY
+- MART_PAYER_PERFORMANCE
+- MART_MONTHLY_UTILIZATION
+
+### Validation
+
+- 18 successfully built dbt models
+- 9 staging views and 9 analytics tables
+- 61 successfully executed dbt data quality tests
+- Deterministic surrogate keys
+- Primary and foreign key integrity validation
+- Source-to-target reconciliation

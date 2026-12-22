@@ -1,0 +1,36 @@
+-- Project: HealthLens
+-- Model: stg_patients
+
+{{ config(materialized='view') }}
+
+SELECT
+    PATIENT_ID,
+    BIRTH_DATE,
+    DEATH_DATE,
+    TRIM(FIRST_NAME) AS FIRST_NAME,
+    TRIM(LAST_NAME) AS LAST_NAME,
+
+    CASE
+        WHEN UPPER(TRIM(GENDER)) IN ('M', 'MALE') THEN 'MALE'
+        WHEN UPPER(TRIM(GENDER)) IN ('F', 'FEMALE') THEN 'FEMALE'
+        ELSE 'UNKNOWN'
+    END AS GENDER,
+
+    UPPER(TRIM(RACE)) AS RACE,
+    UPPER(TRIM(ETHNICITY)) AS ETHNICITY,
+    TRIM(CITY) AS CITY,
+    TRIM(STATE) AS STATE,
+    ZIP,
+    HEALTHCARE_EXPENSES,
+    HEALTHCARE_COVERAGE,
+    UNCOVERED_EXPENSES,
+
+    CASE
+        WHEN DEATH_DATE IS NOT NULL THEN FALSE
+        ELSE TRUE
+    END AS IS_ALIVE,
+
+    INGEST_TIMESTAMP,
+    RECORD_SOURCE
+
+FROM {{ source('healthlens_staging', 'dt_patients_unified') }}

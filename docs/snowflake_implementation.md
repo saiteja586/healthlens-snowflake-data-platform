@@ -171,3 +171,34 @@ FHIR collection bundles are stored in VARIANT columns. LATERAL FLATTEN and JSON 
 - Patient updates use ingestion-time ordering rather than source-event-time ordering.
 - FHIR extraction does not constitute complete FHIR standards validation.
 - Snowpipe and Dynamic Table refreshes may incur compute charges.
+
+## Phase 4: dbt Transformation and Analytics
+
+### Implementation
+
+- Developed 9 reusable staging models.
+- Implemented 5 dimension tables and 1 encounter fact table.
+- Built 3 healthcare analytics marts.
+- Implemented deterministic surrogate keys using MD5.
+- Configured dbt source definitions and model dependencies.
+- Configured schema naming for Snowflake analytics models.
+- Implemented uniqueness, non-null, accepted-value,
+  and referential integrity tests.
+
+### Execution Environment
+
+- Snowflake native dbt Workspaces
+- dbt Core 1.9.4
+- Snowflake adapter 1.9.2
+
+### Verified Execution Results
+
+- Total dbt models: 18
+- Successfully executed dbt tests: 61
+- Execution errors: 0
+
+### Known Limitation
+
+Two additional monthly utilization tests are defined
+in the local dbt configuration but were not discovered
+by the Snowsight runtime.

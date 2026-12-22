@@ -1,0 +1,23 @@
+-- Project: HealthLens
+-- Model: stg_conditions
+
+{{ config(materialized='view') }}
+
+SELECT
+    TRIM(PATIENT) AS PATIENT_ID,
+    TRIM(ENCOUNTER) AS ENCOUNTER_ID,
+    TRY_TO_DATE("START") AS CONDITION_START_DATE,
+    TRY_TO_DATE("STOP") AS CONDITION_END_DATE,
+    CODE AS CONDITION_CODE,
+    DESCRIPTION AS CONDITION_DESCRIPTION,
+
+    CASE
+        WHEN NULLIF(TRIM("STOP"), '') IS NULL THEN TRUE
+        ELSE FALSE
+    END AS IS_ACTIVE,
+
+    INGEST_TIMESTAMP,
+    INGEST_SOURCE_FILE,
+    INGEST_FILE_ROW_NUMBER
+
+FROM {{ source('healthlens_raw', 'conditions') }}
