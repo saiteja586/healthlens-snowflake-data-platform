@@ -202,3 +202,29 @@ FHIR collection bundles are stored in VARIANT columns. LATERAL FLATTEN and JSON 
 Two additional monthly utilization tests are defined
 in the local dbt configuration but were not discovered
 by the Snowsight runtime.
+
+## Phase 5: Snowpark Python Analytics
+
+### Implementation
+
+- Implemented a native Python stored procedure in Snowflake.
+- Used Snowpark DataFrames to process healthcare encounter data.
+- Aggregated provider utilization and financial measures.
+- Enriched analytical metrics using the provider dimension.
+- Persisted results in an analytics-ready Snowflake table.
+- Implemented overwrite-based refresh behavior.
+- Configured caller-rights execution.
+
+### Technology
+
+- Snowpark Python
+- Python 3.11 runtime
+- Snowflake stored procedures
+- Snowflake virtual warehouse
+
+### Validation
+
+- Source-to-target encounter reconciliation.
+- Provider count reconciliation.
+- Financial measure reconciliation.
+- Provider key uniqueness and completeness checks.

@@ -389,3 +389,27 @@ using dbt and Snowflake.
 - Deterministic surrogate keys
 - Primary and foreign key integrity validation
 - Source-to-target reconciliation
+
+## Snowpark Python Analytics
+
+Implemented native Snowpark Python transformations using
+a reusable Snowflake stored procedure.
+
+### Provider Utilization Analytics
+
+- Snowpark DataFrame transformations.
+- Provider-level healthcare encounter aggregation.
+- Distinct patient volume analysis.
+- Simulated claim cost and payer coverage analysis.
+- Fact-to-dimension joins.
+- Repeatable analytical table generation.
+- Source-to-target reconciliation.
+- Provider key uniqueness and completeness validation.
+
+### Snowflake Objects
+
+- Procedure: ANALYTICS.BUILD_PROVIDER_UTILIZATION
+- Table: ANALYTICS.SNOWPARK_PROVIDER_UTILIZATION
+
+The generated analytical table serves as a data source
+for the Streamlit healthcare dashboard.
