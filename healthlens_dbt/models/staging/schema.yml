@@ -1,0 +1,173 @@
+version: 2
+
+models:
+  - name: stg_patients
+    description: >
+      Standardized patient staging model containing
+      historical and incrementally ingested patients.
+
+    columns:
+      - name: patient_id
+        description: "Unique patient identifier."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: gender
+        description: "Standardized patient gender."
+        data_tests:
+          - accepted_values:
+              values: ['MALE', 'FEMALE', 'UNKNOWN']
+
+      - name: record_source
+        description: "Patient record ingestion origin."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['HISTORICAL', 'INCREMENTAL']
+
+      - name: is_alive
+        description: "Derived from the available death date."
+        data_tests:
+          - not_null
+
+  - name: stg_encounters
+    description: "Standardized healthcare encounters."
+
+    columns:
+      - name: encounter_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_patients')
+              field: patient_id
+
+      - name: organization_id
+        data_tests:
+          - relationships:
+              to: ref('stg_organizations')
+              field: organization_id
+
+      - name: provider_id
+        data_tests:
+          - relationships:
+              to: ref('stg_providers')
+              field: provider_id
+
+      - name: payer_id
+        data_tests:
+          - relationships:
+              to: ref('stg_payers')
+              field: payer_id
+
+  - name: stg_providers
+    description: "Standardized healthcare providers."
+
+    columns:
+      - name: provider_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: organization_id
+        data_tests:
+          - relationships:
+              to: ref('stg_organizations')
+              field: organization_id
+
+  - name: stg_organizations
+    description: "Standardized healthcare organizations."
+
+    columns:
+      - name: organization_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_payers
+    description: "Standardized insurance payers."
+
+    columns:
+      - name: payer_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_conditions
+    description: "Patient medical conditions."
+
+    columns:
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_patients')
+              field: patient_id
+
+      - name: encounter_id
+        data_tests:
+          - relationships:
+              to: ref('stg_encounters')
+              field: encounter_id
+
+  - name: stg_procedures
+    description: "Patient healthcare procedures."
+
+    columns:
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_patients')
+              field: patient_id
+
+      - name: encounter_id
+        data_tests:
+          - relationships:
+              to: ref('stg_encounters')
+              field: encounter_id
+
+  - name: stg_medications
+    description: "Patient medication prescriptions."
+
+    columns:
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_patients')
+              field: patient_id
+
+      - name: encounter_id
+        data_tests:
+          - relationships:
+              to: ref('stg_encounters')
+              field: encounter_id
+
+      - name: payer_id
+        data_tests:
+          - relationships:
+              to: ref('stg_payers')
+              field: payer_id
+
+  - name: stg_observations
+    description: "Patient clinical and wellness observations."
+
+    columns:
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_patients')
+              field: patient_id
+
+      - name: encounter_id
+        data_tests:
+          - relationships:
+              to: ref('stg_encounters')
+              field: encounter_id

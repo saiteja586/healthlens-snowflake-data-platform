@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: dim_patients
+    description: "Patient dimension containing historical and incremental patients."
+    columns:
+      - name: patient_key
+        data_tests: [not_null, unique]
+      - name: patient_id
+        data_tests: [not_null, unique]
+
+  - name: dim_providers
+    description: "Healthcare provider dimension."
+    columns:
+      - name: provider_key
+        data_tests: [not_null, unique]
+
+  - name: dim_organizations
+    description: "Healthcare organization dimension."
+    columns:
+      - name: organization_key
+        data_tests: [not_null, unique]
+
+  - name: dim_payers
+    description: "Insurance payer dimension."
+    columns:
+      - name: payer_key
+        data_tests: [not_null, unique]
+
+  - name: dim_date
+    description: "Calendar dimension for healthcare analytics."
+    columns:
+      - name: date_key
+        data_tests: [not_null, unique]
+
+  - name: fct_encounters
+    description: "Encounter-level healthcare utilization and financial measures."
+    columns:
+      - name: encounter_key
+        data_tests: [not_null, unique]
+
+      - name: patient_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_patients')
+              field: patient_key
+
+      - name: provider_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_providers')
+              field: provider_key
+
+      - name: organization_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_organizations')
+              field: organization_key
+
+      - name: payer_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_payers')
+              field: payer_key
+
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+  - name: mart_patient_summary
+    description: "Patient-level healthcare utilization and costs."
+    columns:
+      - name: patient_key
+        data_tests: [not_null, unique]
+
+  - name: mart_payer_performance
+    description: "Insurance payer coverage and cost analytics."
+    columns:
+      - name: payer_key
+        data_tests: [not_null, unique]
+
+  - name: mart_monthly_utilization
+    description: "Monthly healthcare utilization and expenditure trends."
+    columns:
+      - name: encounter_month
+        data_tests: [not_null, unique]

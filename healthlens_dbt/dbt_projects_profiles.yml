@@ -1,0 +1,10 @@
+healthlens_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      role: HEALTHLENS_DBT_ROLE
+      warehouse: HEALTHLENS_WH
+      database: HEALTHLENS_DB
+      schema: STAGING
+      threads: 2

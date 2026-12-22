@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: healthlens_raw
+    database: HEALTHLENS_DB
+    schema: RAW
+    description: "Original Synthea healthcare source data."
+
+    tables:
+      - name: patients
+      - name: organizations
+      - name: payers
+      - name: providers
+      - name: encounters
+      - name: conditions
+      - name: procedures
+      - name: medications
+      - name: observations
+      - name: allergies
+      - name: careplans
+      - name: devices
+      - name: imaging_studies
+      - name: immunizations
+      - name: payer_transitions
+      - name: supplies
+      - name: patients_incremental
+      - name: fhir_bundles
+
+  - name: healthlens_staging
+    database: HEALTHLENS_DB
+    schema: STAGING
+    description: "Existing processed healthcare datasets."
+
+    tables:
+      - name: dt_patients_unified
+        description: "Unified historical and incremental patients."
+
+      - name: patients_incremental
+        description: "Latest processed incremental patient records."
+
+      - name: v_fhir_patients
+        description: "Patient resources extracted from FHIR bundles."
