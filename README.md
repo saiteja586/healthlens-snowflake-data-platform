@@ -1,5 +1,13 @@
 # HealthLens — Cloud-Native Healthcare Data Engineering Platform
 
+[![HealthLens CI](https://github.com/saiteja586/healthlens-snowflake-data-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/saiteja586/healthlens-snowflake-data-platform/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/saiteja586/healthlens-snowflake-data-platform)](https://github.com/saiteja586/healthlens-snowflake-data-platform/releases)
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Snowflake](https://img.shields.io/badge/Snowflake-Data%20Cloud-29B5E8)
+![AWS](https://img.shields.io/badge/AWS-S3-FF9900)
+![dbt](https://img.shields.io/badge/dbt-Transformations-FF694B)
+![Streamlit](https://img.shields.io/badge/Streamlit-Analytics-FF4B4B)
+
 ## Overview
 
 HealthLens is an independent healthcare data engineering project designed to build a scalable, automated cloud data platform using Snowflake and publicly available synthetic healthcare datasets.
@@ -17,28 +25,81 @@ The platform focuses on modern ELT pipelines, incremental data processing, dimen
 - Optimize query performance and cloud resource utilization.
 - Build interactive healthcare analytics dashboards.
 
-## Planned Technology Stack
+## Technology Stack
 
 | Category | Technology |
 |---|---|
 | Data Warehouse | Snowflake |
 | Programming | Python, SQL |
 | Cloud Storage | Amazon S3 |
-| Data Ingestion | COPY INTO, Snowpipe |
-| Incremental Processing | Snowflake Streams and Tasks |
-| Data Transformation | dbt, Snowpark, Dynamic Tables |
-| Healthcare Data | Synthea, CMS Open Data, FHIR |
-| Data Modeling | Star Schema, SCD Type 2 |
-| Testing | pytest, dbt Tests |
-| Visualization | Streamlit |
-| CI/CD | GitHub Actions |
+| Data Ingestion | COPY INTO, Snowpipe, Internal and External Stages |
+| Incremental Processing | Snowflake Streams and Tasks, MERGE |
+| Data Transformation | dbt, Snowpark Python, Dynamic Tables |
+| Healthcare Data | Synthea synthetic CSV data, synthetic FHIR JSON |
+| Data Modeling | Star schema, fact and dimension tables |
+| Testing | pytest, dbt data tests, SQL reconciliation |
+| Visualization | Streamlit in Snowflake |
+| CI and Release Management | GitHub Actions |
+| Security | Snowflake RBAC, RSA key-pair authentication, AWS IAM roles |
 | Version Control | Git, GitHub |
 
-## Architecture
+## End-to-End Architecture
 
-Public Healthcare Datasets → Python Ingestion → Amazon S3 → Snowflake Raw Layer → Transformation Layer → Analytical Data Marts → Streamlit Dashboard
+```mermaid
+flowchart TD
+    subgraph Historical["Historical batch ingestion"]
+        A["Synthea CSV — 16 datasets"] --> B["Python metadata-driven ingestion"]
+        B --> C["Snowflake internal stage / COPY INTO"]
+        C --> D["RAW historical tables"]
+        B --> R["Audit logging and reconciliation"]
+    end
 
-The architecture will be implemented incrementally throughout the project.
+    subgraph Cloud["Cloud and incremental ingestion"]
+        E["Synthetic incremental patient CSV"] --> F["Amazon S3"]
+        F --> G["External stage / Snowpipe"]
+        G --> H["Raw incremental patients"]
+        H --> I["Streams and Tasks / MERGE"]
+        F --> J["FHIR JSON ingestion"]
+        J --> K["VARIANT / LATERAL FLATTEN"]
+    end
+
+    subgraph Transform["Snowflake transformation and analytics"]
+        D --> L["Staging and standardized models"]
+        D --> U["Unified patient dynamic table"]
+        I --> U
+        U --> L
+        L --> M["dbt"]
+        M --> N["Dimensions and encounter fact"]
+        N --> O["Healthcare analytics marts"]
+        N --> P["Snowpark provider utilization"]
+        O --> Q["Streamlit dashboard"]
+        P --> Q
+    end
+
+    subgraph Delivery["CI and release automation"]
+        S["GitHub feature branch / PR"] --> T["GitHub Actions CI"]
+        T --> V["Merge and version tag"]
+        V --> W["Validated GitHub release"]
+    end
+```
+
+Historical batch ingestion and incremental cloud ingestion use distinct loading paths. The FHIR JSON demonstration illustrates semi-structured healthcare processing and is separate from the dimensional analytics pipeline. GitHub Actions automates repository validation and versioned release publication, not deployment to Snowflake.
+
+## Project Achievements
+
+| Metric | Result |
+|---|---:|
+| Historical source and target records reconciled | 471,836 |
+| Historical source-to-target difference | 0 |
+| Source CSV datasets | 16 |
+| Source quality checks passed | 19 |
+| Python unit tests passed locally | 118 |
+| dbt models successfully built | 18 |
+| dbt data tests executed successfully | 61 |
+| Dashboard sections | 5 |
+| Automated CI and release publication | Successful |
+
+The incremental and healthcare analytics metrics are detailed in the corresponding sections below.
 
 ## Initial Dataset
 
@@ -72,74 +133,59 @@ The project uses the Synthea April 2020 synthetic healthcare dataset.
 
 ### Phase 1 — Project Foundation
 
-- [x] Project initialization
-- [x] Public healthcare dataset acquisition
-- [x] Initial data exploration
-- [x] Primary key validation
-- [x] Referential integrity validation
-- [x] Automated Python data profiling
-- [x] Source data profiling documentation
-- [x] Automated unit testing
+- [x] Public synthetic dataset acquisition and profiling
+- [x] Primary and foreign key validation
+- [x] Source documentation and automated Python tests
 
 ### Phase 2 — Snowflake Foundation
 
-- [x] Snowflake environment configuration
-- [x] Snowflake warehouse and database creation
-- [x] Six project-specific schemas
-- [x] CSV file format configuration
-- [x] Snowflake internal stage creation
-- [x] Initial patient data ingestion
-- [ ] Verify patient source-to-target reconciliation
-- [ ] Verify primary key integrity
-- [ ] Verify file-level duplicate-load prevention
-- [ ] Verify ingestion history
-- [x] Warehouse management
-- [ ] Resource monitoring and cost controls
+- [x] Warehouse, database and project-specific schemas
+- [x] CSV file format and internal stage
+- [x] Initial patient ingestion and reconciliation
+- [x] Warehouse management and resource monitoring configuration
 
 ### Phase 3 — Automated Historical Ingestion
 
-- [ ] Secure Python-to-Snowflake connectivity
-- [ ] Metadata-driven ingestion framework
-- [ ] Automated ingestion of all healthcare datasets
-- [ ] Automated source-to-target reconciliation
-- [ ] Persistent ingestion audit logging
-- [ ] Dedicated healthcare claims ingestion
-- [ ] Data lineage implementation
+- [x] Key-pair authentication and dedicated ingestion role
+- [x] Metadata-driven loading of 16 configured healthcare datasets
+- [x] Source-to-target reconciliation, lineage and persistent audit logging
+- [x] Duplicate-load prevention for sequential reruns
 
 ### Phase 4 — Cloud and Incremental Processing
 
-- [ ] AWS S3 integration
-- [ ] Snowflake external stages
-- [ ] Automated Snowpipe ingestion
-- [ ] FHIR JSON processing
-- [ ] Incremental data processing
-- [ ] Snowflake Streams and Tasks
-- [ ] Snowflake Dynamic Tables
+- [x] Amazon S3, storage integration and external stages
+- [x] Snowpipe patient ingestion
+- [x] Streams, Tasks and MERGE-based incremental processing
+- [x] Dynamic Tables and FHIR JSON processing
 
 ### Phase 5 — Transformation and Analytics
 
-- [ ] dbt dimensional modeling
-- [ ] Snowpark transformations
-- [ ] Healthcare fact and dimension tables
-- [ ] Healthcare claims analytics
-- [ ] Data quality and governance
-- [ ] Healthcare analytics dashboard
-- [ ] Streamlit application
+- [x] dbt staging models, dimensions, encounter fact and analytics marts
+- [x] dbt data quality tests and SQL reconciliation scripts
+- [x] Snowpark Python provider utilization
+- [x] Streamlit healthcare analytics dashboard
 
-### Phase 6 — Production Readiness
+### Phase 6 — Validation and Portfolio Delivery
 
-- [ ] Role-based access control
-- [ ] CI/CD implementation
-- [ ] Automated integration testing
-- [ ] Pipeline observability
-- [ ] Failure recovery and retry mechanisms
-- [ ] Performance optimization
-- [ ] Final architecture documentation
+- [x] Role-based access control
+- [x] Python unit testing and GitHub Actions CI
+- [x] Automated versioned GitHub releases
+- [x] Final architecture and dashboard documentation
+
+### Potential Future Enhancements (Outside Current Scope)
+
+- Dedicated claims transaction or claim-line dataset ingestion
+- Automated Snowflake deployment and multi-environment promotion
+- Automated cloud integration tests and comprehensive operational monitoring
+- Additional performance benchmarking and failure-recovery automation
 
 ## Data Sources
 
-- Synthea: https://github.com/synthetichealth/synthea
-- CMS Open Data: https://data.cms.gov/
+- [Synthea synthetic patient generator](https://github.com/synthetichealth/synthea)
+- [Synthea sample datasets](https://synthetichealth.github.io/synthea-sample-data/)
+- Synthetic incremental patient CSV batches and a synthetic FHIR JSON example
+
+This project uses Synthea's encounter cost and payer coverage fields for simulated financial analytics; it does not ingest a separate claims transaction dataset or production healthcare data.
 
 ## Getting Started
 
@@ -188,33 +234,33 @@ The generated profiling report is available at:
 
 `data/generated/source_profile.json`
 
-## Automated Testing
+## Automated Testing and Release Management
 
-The HealthLens source data profiler includes 16 automated
-unit tests covering:
+The Python test suite covers source profiling, source validation, Snowflake connection configuration, stage management, COPY loading, raw table generation and verification, and audit logging. Source-level checks cover key integrity, expected healthcare data exceptions, empty files and identifier preservation.
 
-- Primary key uniqueness and completeness
-- Foreign key referential integrity
-- Conditional healthcare data exceptions
-- Missing and orphan identifiers
-- Empty dataset handling
-- Recursive CSV file discovery
-- Source identifier preservation
-- JSON report generation
-
-### Latest Test Results
+### Verified Test Results
 
 | Metric | Result |
 |---|---:|
-| Total tests | 16 |
-| Passed tests | 16 |
-| Failed tests | 0 |
-| Pass rate | 100% |
-| Local test execution time | 0.55 seconds |
+| Local Python unit tests passed | 118 |
+| Source data quality checks passed | 19 |
+| Historical source-to-target record difference | 0 |
+| dbt data tests executed successfully | 61 |
+| GitHub Actions PR and main validation | Successful |
 
-Run the tests locally:
+Run the Python tests locally:
 
-    python -m pytest tests/ -v
+```bash
+python -m pytest tests/ -q
+```
+
+### GitHub Actions
+
+- [CI workflow](.github/workflows/ci.yml): Python 3.11, dependency installation and compatibility checks, syntax validation and pytest on pull requests and pushes to main.
+- [Release workflow](.github/workflows/release.yml): reusable CI validation, version tag and main-commit validation, and automated GitHub release publication with generated notes.
+- [Published releases](https://github.com/saiteja586/healthlens-snowflake-data-platform/releases)
+
+The CI workflow does not require Snowflake or AWS credentials. Cloud ingestion and analytics were exercised separately in the personal Snowflake environment. Automated deployment to Snowflake is outside the completed scope.
 
 ### Documentation
 
@@ -222,6 +268,7 @@ Run the tests locally:
 - [Source Data Profiling Report](docs/source_data_profile.md)
 - [Data Dictionary](docs/data_dictionary.md)
 - [System Architecture](docs/architecture.md)
+- [Snowflake Implementation](docs/snowflake_implementation.md)
 
 ## Project Team
 
@@ -271,11 +318,15 @@ The pipeline includes:
 - File-level duplicate-load prevention.
 - Ingestion history monitoring.
 
-The next implementation phase will introduce metadata-driven ingestion for all 16 source healthcare datasets.
+This initial patient pipeline was subsequently expanded into a metadata-driven ingestion framework for all 16 configured datasets.
 
 ## Project Status
 
-Under active development.
+**Portfolio implementation complete.**
+
+HealthLens demonstrates an end-to-end healthcare data engineering platform with historical and incremental ingestion, transformations, dimensional modeling, reconciliation, native analytics and a dashboard, supported by automated CI and release publication. See the [Releases page](https://github.com/saiteja586/healthlens-snowflake-data-platform/releases) for the current version.
+
+The Streamlit dashboard was validated in a Snowflake workspace; a publicly hosted app and automated cloud deployment are not included.
 
 ## Disclaimer
 
