@@ -228,3 +228,54 @@ by the Snowsight runtime.
 - Provider count reconciliation.
 - Financial measure reconciliation.
 - Provider key uniqueness and completeness checks.
+
+
+## Phase 6: Streamlit Healthcare Analytics Dashboard
+
+### Implementation
+
+- Developed an interactive five-page healthcare analytics dashboard.
+- Integrated Snowflake dbt dimensional models and analytics marts.
+- Integrated Snowpark-generated provider utilization metrics.
+- Implemented reusable Snowflake queries and result caching.
+- Implemented interactive dashboard navigation and data refresh.
+- Configured a dedicated Streamlit execution role.
+- Granted read-only permissions to eight analytics tables.
+
+### Runtime Configuration
+
+- Platform: Streamlit in Snowflake
+- Runtime: Container Runtime
+- Compute Pool: SYSTEM_COMPUTE_POOL_CPU
+- Query Warehouse: HEALTHLENS_WH
+- Execution Role: HEALTHLENS_STREAMLIT_ROLE
+- Database: HEALTHLENS_DB
+- Schema: ANALYTICS
+
+### Verified Results
+
+- Total patients: 1,175
+- Healthcare encounters: 53,346
+- Healthcare providers: 5,855
+- Insurance payers: 10
+- Simulated claim cost: $6,868,312.95
+- Payer coverage: $3,307,391.57
+- Uncovered cost: $3,560,921.38
+- Application privileges verified: 12
+
+### Dashboard Pages
+
+1. Executive Overview
+2. Patient Demographics
+3. Healthcare Utilization
+4. Financial Analytics
+5. Provider Analytics
+
+Dashboard screenshots are available under docs/screenshots/.
+
+### Limitations
+
+Dashboard refresh clears the application cache but does not
+automatically execute dbt transformations or Snowpark procedures.
+
+All analytical results are derived from synthetic healthcare data.

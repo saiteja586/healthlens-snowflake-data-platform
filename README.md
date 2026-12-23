@@ -413,3 +413,47 @@ a reusable Snowflake stored procedure.
 
 The generated analytical table serves as a data source
 for the Streamlit healthcare dashboard.
+
+
+
+## Streamlit Healthcare Analytics Dashboard
+
+HealthLens includes an interactive healthcare analytics dashboard
+built using Streamlit in Snowflake, powered by dbt dimensional
+models and Snowpark Python transformations.
+
+### Executive Overview
+
+![Executive Overview](docs/screenshots/executive_overview.png)
+
+### Patient Demographics
+
+![Patient Demographics](docs/screenshots/patient_demographics.png)
+
+### Healthcare Utilization
+
+![Healthcare Utilization](docs/screenshots/healthcare_utilization.png)
+
+### Financial Analytics
+
+![Financial Analytics](docs/screenshots/financial_analytics.png)
+
+### Provider Analytics
+
+![Provider Analytics](docs/screenshots/provider_analytics.png)
+
+### Verified Healthcare Metrics
+
+| Metric | Value |
+|---|---:|
+| Historical source records | 471,836 |
+| Total patients | 1,175 |
+| Healthcare encounters | 53,346 |
+| Healthcare providers | 5,855 |
+| Insurance payers | 10 |
+| Simulated claim cost | $6,868,312.95 |
+| Payer coverage | $3,307,391.57 |
+| Uncovered cost | $3,560,921.38 |
+
+All healthcare and financial metrics are derived from
+publicly available synthetic Synthea data.
